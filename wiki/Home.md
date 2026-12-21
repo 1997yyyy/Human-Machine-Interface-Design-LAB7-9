@@ -31,8 +31,8 @@
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7.git
-cd Human-Machine-Interface-Design-LAB7
+git clone https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9.git
+cd Human-Machine-Interface-Design-LAB7-9
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -45,15 +45,15 @@ python manage.py runserver
 
 ## Документация в репозитории
 
-- [`README.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7/blob/main/README.md) — описание, установка, использование
-- [`docs/tz.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7/blob/main/docs/tz.md) — техническое задание
-- [`docs/work-plan.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7/blob/main/docs/work-plan.md) — план работ по бэкенду
-- [`docs/branching.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7/blob/main/docs/branching.md) — правила работы с ветками
-- GitHub Pages: <https://1997yyyy.github.io/Human-Machine-Interface-Design-LAB7/>
+- [`README.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9/blob/main/README.md) — описание, установка, использование
+- [`docs/tz.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9/blob/main/docs/tz.md) — техническое задание
+- [`docs/work-plan.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9/blob/main/docs/work-plan.md) — план работ по бэкенду
+- [`docs/branching.md`](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9/blob/main/docs/branching.md) — правила работы с ветками
+- GitHub Pages: <https://1997yyyy.github.io/Human-Machine-Interface-Design-LAB7-9/>
 
 ## Команда
 
 | Участник | Роль | Задачи |
 |---|---|---|
 | Zeng Yaoxin | тимлид, backend, документация | модели, представления, шаблоны, Docker, тесты, ТЗ, wiki, отчёт |
-| — | — | вакансии распределены в [плане работ](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7/blob/main/docs/work-plan.md) |
+| — | — | вакансии распределены в [плане работ](https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9/blob/main/docs/work-plan.md) |

@@ -26,8 +26,8 @@ Gunicorn + WhiteNoise, Docker Compose.
 Требуется Python 3.11+ (проверено на 3.12). Для варианта с Docker — Docker Desktop.
 
 ```bash
-git clone https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7.git
-cd Human-Machine-Interface-Design-LAB7
+git clone https://github.com/1997yyyy/Human-Machine-Interface-Design-LAB7-9.git
+cd Human-Machine-Interface-Design-LAB7-9
 
 # 1. Виртуальное окружение и зависимости
 python -m venv .venv
@@ -105,7 +105,7 @@ python manage.py collectstatic --noinput
 
 - **Wiki:** главная, функциональные требования, диаграмма файлов, дополнительная спецификация,
   схема БД, API, презентация.
-- **GitHub Pages:** <https://1997yyyy.github.io/Human-Machine-Interface-Design-LAB7/>
+- **GitHub Pages:** <https://1997yyyy.github.io/Human-Machine-Interface-Design-LAB7-9/>
   (исходники сайта — в каталоге [`docs/`](docs/)).
 
 ## Структура репозитория
