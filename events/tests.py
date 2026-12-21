@@ -1,0 +1,228 @@
+# -*- coding: utf-8 -*-
+"""Тесты ключевых сценариев Campus Events (главы 1-3 книги + запись)."""
+from datetime import timedelta
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import (
+    Category,
+    Club,
+    Event,
+    EventStatus,
+    Registration,
+    RegistrationStatus,
+    Review,
+    ReviewStatus,
+    Session,
+    Ticket,
+)
+
+
+class BaseData(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(code="nauka", name="Наука", sort_order=1)
+        cls.other_cat = Category.objects.create(code="sport", name="Спорт", sort_order=2)
+        cls.club = Club.objects.create(name="Клуб робототехники", description="Роботы")
+        cls.organizer = User.objects.create_user("lead", password="campus2025")
+        cls.student = User.objects.create_user("student", password="campus2025",
+                                               first_name="Алексей")
+        cls.event = Event.objects.create(
+            club=cls.club, category=cls.category, title="Мастер-класс по робототехнике",
+            description="Собираем манипулятор на Arduino", owner=cls.organizer,
+            capacity=20,
+        )
+        cls.event.publish()
+        cls.event.tags.add("роботы", "ардуино")
+        cls.session = Session.objects.create(
+            event=cls.event, starts_at=timezone.now() + timedelta(days=3),
+            ends_at=timezone.now() + timedelta(days=3, hours=2),
+            building="Главный корпус", room="ауд. 1", capacity=2,
+        )
+        cls.other = Event.objects.create(
+            club=cls.club, category=cls.other_cat, title="Волейбольный турнир",
+            description="Турнир между факультетами", owner=cls.organizer, capacity=30,
+        )
+        cls.other.publish()
+        cls.draft = Event.objects.create(
+            club=cls.club, category=cls.category, title="Черновик мероприятия",
+            owner=cls.organizer, status=EventStatus.DRAFT,
+        )
+
+    def login(self, user=None):
+        self.client.force_login(user or self.student)
+
+
+class EventListTests(BaseData):
+    def test_list_shows_only_published(self):
+        resp = self.client.get(reverse("events:event_list"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Мастер-класс по робототехнике")
+        self.assertNotContains(resp, "Черновик мероприятия")
+
+    def test_filter_by_category(self):
+        resp = self.client.get(reverse("events:event_list"), {"category": "sport"})
+        self.assertContains(resp, "Волейбольный турнир")
+        self.assertNotContains(resp, "Мастер-класс по робототехнике")
+
+    def test_filter_by_tag(self):
+        resp = self.client.get(reverse("events:event_list"), {"tag": "роботы"})
+        self.assertContains(resp, "Мастер-класс по робототехнике")
+        self.assertNotContains(resp, "Волейбольный турнир")
+
+    def test_detail_draft_returns_404(self):
+        resp = self.client.get(f"/events/{self.draft.slug}/")
+        self.assertEqual(resp.status_code, 404)
+
+    def test_detail_shows_session_and_tags(self):
+        resp = self.client.get(self.event.get_absolute_url())
+        self.assertContains(resp, "Главный корпус")
+        self.assertContains(resp, "#роботы")
+
+    def test_pagination(self):
+        for i in range(8):
+            e = Event.objects.create(
+                club=self.club, category=self.category, title=f"Событие номер {i}",
+                owner=self.organizer,
+            )
+            e.publish()
+            Session.objects.create(
+                event=e, starts_at=timezone.now() + timedelta(days=5),
+                ends_at=timezone.now() + timedelta(days=5, hours=1),
+                building="Главный корпус", capacity=10,
+            )
+        resp = self.client.get(reverse("events:event_list"))
+        self.assertTrue(resp.context["page"].has_next())
+        self.assertLessEqual(len(resp.context["page"].object_list), 6)
+
+
+class SearchTests(BaseData):
+    def test_search_by_title(self):
+        resp = self.client.get(reverse("events:event_search"), {"q": "волейбол"})
+        self.assertContains(resp, "Волейбольный турнир")
+        self.assertNotContains(resp, "Мастер-класс")
+
+    def test_search_by_club(self):
+        resp = self.client.get(reverse("events:event_search"), {"q": "робототехники"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Найдено")
+
+    def test_empty_query(self):
+        resp = self.client.get(reverse("events:event_search"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Введите слово")
+
+
+class ReviewTests(BaseData):
+    def test_review_requires_login(self):
+        resp = self.client.post(self.event.get_absolute_url(), {"rating": 5, "text": "Класс"})
+        self.assertEqual(resp.status_code, 302)
+        self.assertFalse(Review.objects.exists())
+
+    def test_logged_user_creates_pending_review(self):
+        self.login()
+        resp = self.client.post(self.event.get_absolute_url(),
+                                {"rating": 5, "text": "Отличный мастер-класс"})
+        self.assertEqual(resp.status_code, 302)
+        review = Review.objects.get(event=self.event, user=self.student)
+        self.assertEqual(review.status, ReviewStatus.PENDING)
+
+    def test_only_published_reviews_visible(self):
+        Review.objects.create(event=self.event, user=self.student, rating=5,
+                              text="Опубликованный отзыв", status=ReviewStatus.PUBLISHED)
+        Review.objects.create(event=self.event, user=self.organizer, rating=1,
+                              text="Скрытый отзыв", status=ReviewStatus.PENDING)
+        resp = self.client.get(self.event.get_absolute_url())
+        self.assertContains(resp, "Опубликованный отзыв")
+        self.assertNotContains(resp, "Скрытый отзыв")
+
+
+class RegistrationTests(BaseData):
+    def test_booking_creates_ticket_and_increments_taken(self):
+        self.login()
+        resp = self.client.post(f"/events/{self.event.slug}/register/")
+        self.assertEqual(resp.status_code, 302)
+        reg = Registration.objects.get(session=self.session, user=self.student)
+        self.assertEqual(reg.status, RegistrationStatus.BOOKED)
+        self.assertTrue(Ticket.objects.filter(registration=reg).exists())
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.taken, 1)
+
+    def test_waitlist_when_full(self):
+        self.session.taken = self.session.capacity
+        self.session.save(update_fields=["taken"])
+        self.login()
+        self.client.post(f"/events/{self.event.slug}/register/")
+        reg = Registration.objects.get(session=self.session, user=self.student)
+        self.assertEqual(reg.status, RegistrationStatus.WAITLIST)
+        self.assertEqual(reg.waitlist_position, 1)
+        self.assertFalse(Ticket.objects.filter(registration=reg).exists())
+
+    def test_double_booking_prevented(self):
+        self.login()
+        self.client.post(f"/events/{self.event.slug}/register/")
+        self.client.post(f"/events/{self.event.slug}/register/")
+        self.assertEqual(
+            Registration.objects.filter(session=self.session, user=self.student).count(), 1
+        )
+
+    def test_cancel_frees_seat(self):
+        self.login()
+        self.client.post(f"/events/{self.event.slug}/register/")
+        reg = Registration.objects.get(session=self.session, user=self.student)
+        self.client.post(f"/registrations/{reg.id}/cancel/")
+        reg.refresh_from_db()
+        self.assertEqual(reg.status, RegistrationStatus.CANCELLED)
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.taken, 0)
+
+    def test_anonymous_cannot_register(self):
+        resp = self.client.post(f"/events/{self.event.slug}/register/")
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/accounts/login/", resp["Location"])
+
+
+class FeedsAndSitemapTests(BaseData):
+    def test_rss_contains_event(self):
+        resp = self.client.get(reverse("events:rss"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Мастер-класс по робототехнике")
+
+    def test_sitemap_contains_event_url(self):
+        resp = self.client.get("/sitemap.xml")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "/events/")
+
+    def test_similar_events_tag_based(self):
+        twin = Event.objects.create(
+            club=self.club, category=self.other_cat, title="Робофутбол",
+            owner=self.organizer,
+        )
+        twin.publish()
+        twin.tags.add("роботы", "спорт")
+        resp = self.client.get(self.event.get_absolute_url())
+        self.assertContains(resp, "Робофутбол")
+
+    def test_plural_filter(self):
+        from .templatetags.events import plural_ru
+
+        self.assertEqual(plural_ru(1, "мероприятие,мероприятия,мероприятий"), "1 мероприятие")
+        self.assertEqual(plural_ru(2, "мероприятие,мероприятия,мероприятий"), "2 мероприятия")
+        self.assertEqual(plural_ru(5, "мероприятие,мероприятия,мероприятий"), "5 мероприятий")
+        self.assertEqual(plural_ru(11, "мероприятие,мероприятия,мероприятий"), "11 мероприятий")
+
+
+class ShareTests(BaseData):
+    def test_share_sends_email(self):
+        from django.core import mail
+
+        resp = self.client.post(
+            reverse("events:event_share", args=[self.event.id]),
+            {"name": "Алексей", "email": "friend@bsu.by", "comments": "Сходим?"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Мастер-класс по робототехнике", mail.outbox[0].body)
