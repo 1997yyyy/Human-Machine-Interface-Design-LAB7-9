@@ -6,7 +6,7 @@
 Идемпотентно: повторный запуск не создаёт дублей.
 """
 import hashlib
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
@@ -41,10 +41,11 @@ CLUBS = [
     ("Театральная студия «Маска»", "Спектакли, читки и театральные мастер-классы."),
     ("Туристический клуб «Горизонт»", "Походы, ориентирование и походная кухня."),
     ("Карьерный центр", "Встречи с работодателями и разбор резюме."),
+    ("Клуб настольных игр", "Вечера настолок, турниры и отдельный стол для новичков."),
 ]
 
 EVENTS = [
-    dict(title="Вечер настольных игр", cat="kultura", club=0, days=4, cap=40, tags=["настолки", "клуб"],
+    dict(title="Вечер настольных игр", cat="kultura", club=5, days=4, cap=40, tags=["настолки", "клуб"],
          desc="Приходите одни или с друзьями: в коллекции более пятидесяти настольных игр, ведущие объяснят правила. "
               "Новичкам — отдельный стол с простыми играми."),
     dict(title="Хакатон CampusTech-2026", cat="it", club=1, days=9, cap=60, tags=["хакатон", "it", "код"],
@@ -139,10 +140,14 @@ class Command(BaseCommand):
             )
             if created:
                 ev.tags.add(*data["tags"])
+                day = timezone.localdate() + timedelta(days=data["days"])
+                start = timezone.make_aware(
+                    datetime(day.year, day.month, day.day, 18, 30), timezone.get_current_timezone()
+                )
                 Session.objects.create(
                     event=ev,
-                    starts_at=now + timedelta(days=data["days"], hours=3),
-                    ends_at=now + timedelta(days=data["days"], hours=6),
+                    starts_at=start,
+                    ends_at=start + timedelta(hours=2, minutes=30),
                     building="Главный корпус БГУ",
                     room="ауд. 3" if data["club"] != 3 else "сбор у входа",
                     capacity=data["cap"],
