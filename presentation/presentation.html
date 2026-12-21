@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Campus Events — презентация проекта (ЛР 7–9)</title>
+<style>
+@page{size:13.333in 7.5in;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#e9eef4;color:#16202a;font:400 15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{width:1280px;height:720px;margin:0 auto;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:56px 64px}
+.slide:last-child{page-break-after:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:#0f6e56;margin:0 0 10px}
+h1{font-size:46px;line-height:1.12;margin:0 0 18px;color:#14293d;letter-spacing:-.01em}
+h2{font-size:32px;line-height:1.18;margin:0 0 18px;color:#14293d}
+h3{font-size:19px;margin:0 0 8px;color:#1b3a57}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:#4b5c6d;max-width:56ch}
+.nav{position:absolute;top:40px;left:64px;font-size:12px;color:#8a9aab;letter-spacing:.08em;text-transform:uppercase}
+.pagenum{position:absolute;bottom:26px;right:64px;font-size:12px;color:#9aa8b6}
+.brand{position:absolute;bottom:26px;left:64px;font-size:12px;color:#9aa8b6}
+.accent{width:56px;height:5px;background:#0f6e56;border-radius:3px;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.stat{border:1px solid #dde5ed;border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:30px;color:#14293d;line-height:1.1}
+.stat span{font-size:12px;color:#5a6b7b}
+.card{border:1px solid #dde5ed;border-radius:12px;padding:16px 18px;background:#fff}
+.card.dark{background:#14293d;border-color:#14293d;color:#dbe9f5}
+.card.dark h3{color:#fff}
+ul{margin:0;padding-left:18px}
+li{margin-bottom:6px}
+img.shot{display:block;width:100%;border-radius:10px;border:1px solid #dde5ed;object-fit:cover;object-position:top}
+img.diagram{display:block;max-width:100%;max-height:520px;margin:0 auto}
+.cap{font-size:11px;color:#7b8b9b;margin-top:6px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#5a6b7b;font-weight:600;border-bottom:1px solid #dde5ed;padding:7px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td{border-bottom:1px solid #eef2f6;padding:8px}
+.code{background:#14293d;color:#dbe9f5;border-radius:12px;padding:14px 18px;font:400 13px/1.55 ui-monospace,Consolas,monospace;white-space:pre}
+.pill{display:inline-block;background:#e6f4ef;color:#0f6e56;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700}
+.flow{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:14px;flex-wrap:wrap}
+.flow span{background:#f1f5f9;border:1px solid #dde5ed;border-radius:999px;padding:6px 14px}
+.flow b{color:#0f6e56}
+.foot{position:absolute;left:64px;right:64px;bottom:64px;font-size:13px;color:#5a6b7b;border-top:1px solid #dde5ed;padding-top:12px}
+@media print{body{background:#fff}.slide{margin:0}}
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide">
+  <span class="nav">Campus Events · ЛР 7–9</span>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:center;max-width:900px">
+    <p class="eyebrow">Проектирование человеко-машинных интерфейсов · БГУ, ФПМИ</p>
+    <h1>Campus Events<br>афиша и запись на мероприятия</h1>
+    <p class="lead">Проектирование и реализация веб-приложения: Django 5, PostgreSQL, Docker,
+      документация и тесты.</p>
+    <p style="margin-top:26px;color:#5a6b7b;font-size:15px">Лабораторные работы № 7–9 · группа 13<br>
+      <b style="color:#1b3a57">Zeng Yaoxin</b> · 2026</p>
+  </div>
+  <span class="pagenum">01</span>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <span class="nav">Проблема и цель</span>
+  <div class="accent"></div>
+  <h2>Запись на мероприятия живёт в чатах и таблицах</h2>
+  <div class="grid3" style="margin-top:28px">
+    <div class="card"><h3>Теряются заявки</h3><p>сообщение в чате легко пропустить, форма и таблица не связаны между собой.</p></div>
+    <div class="card"><h3>Переполненные аудитории</h3><p>никто не видит актуальное число свободных мест до самого мероприятия.</p></div>
+    <div class="card"><h3>Нет данных о визитах</h3><p>организатор не знает, кто пришёл, а кто записался и не явился.</p></div>
+  </div>
+  <div class="foot"><b>Цель:</b> единая афиша с записью в два действия, контролем мест и электронным билетом с QR-кодом.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <span class="nav">Что сделано</span>
+  <div class="accent"></div>
+  <h2>Реализовано и проверено</h2>
+  <div class="stats">
+    <div class="stat"><b>14</b><span>моделей предметной области</span></div>
+    <div class="stat"><b>9</b><span>представлений Django</span></div>
+    <div class="stat"><b>22</b><span>автотеста (все зелёные)</span></div>
+    <div class="stat"><b>2</b><span>контейнера Docker</span></div>
+  </div>
+  <div class="grid2" style="margin-top:24px">
+    <div>
+      <h3>Функциональность</h3>
+      <ul>
+        <li>афиша, фильтры по категориям и тегам, пагинация;</li>
+        <li>поиск по названию, описанию и клубу;</li>
+        <li>карточка: свободные места, потоки, рейтинг, отзывы;</li>
+        <li>запись, лист ожидания, билет с QR, отмена;</li>
+        <li>отзывы с модерацией, похожие и популярные мероприятия;</li>
+        <li>RSS/Atom, <code>sitemap.xml</code>, админка.</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <h3>Стек</h3>
+      <p style="margin:0;line-height:1.8">Python 3.12 · Django 5.2 LTS · django-taggit<br>
+      PostgreSQL 16 / SQLite · Gunicorn · WhiteNoise<br>
+      Docker Compose · GitHub Projects · GitHub Pages</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <span class="nav">Архитектура</span>
+  <div class="accent"></div>
+  <h2>Компоненты приложения</h2>
+  <img class="diagram" src="../docs/images/components.png" alt="Диаграмма компонентов">
+  <p class="cap" style="position:absolute;bottom:30px;left:64px;right:64px">monolith: config + events (models, views, admin, forms, feeds, templatetags) → templates, static, PostgreSQL, SMTP</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <span class="nav">Модель данных</span>
+  <div class="accent"></div>
+  <h2>ERD: 14 таблиц, ограничения в БД</h2>
+  <div class="grid2">
+    <img src="../docs/images/erd-logical.png" alt="ERD" style="width:100%;border-radius:10px;border:1px solid #dde5ed">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>Инварианты</h3>
+        <ul><li><code>taken ≤ capacity</code>, <code>ends_at &gt; starts_at</code>;</li>
+        <li>одна активная запись на поток (частичный уникальный индекс);</li>
+        <li>лист ожидания — обязательная позиция;</li>
+        <li>отзыв — один на пару (мероприятие, студент).</li></ul></div>
+      <div class="card"><h3>Модель Django</h3>
+        <p style="margin:0;font-size:13px;color:#5a6b7b">Таблицы и enum-значения повторяют физическую модель ЛР 4;
+          ограничения перенесены в <code>Meta.constraints</code>, миграция <code>0001_initial</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <span class="nav">Сценарий</span>
+  <div class="accent"></div>
+  <h2>Запись на мероприятие: один экран, два исхода</h2>
+  <div class="grid2">
+    <img class="shot" src="../docs/images/02-karta.png" alt="Карточка мероприятия" style="max-height:520px;object-fit:cover;object-position:top">
+    <div>
+      <div class="flow"><span>Афиша</span><b>→</b><span>Карточка</span><b>→</b><span>«Записаться»</span></div>
+      <div class="card" style="margin-bottom:12px"><h3>Есть места</h3>
+        <ul><li>создаётся запись «Записан»;</li><li>выпускается билет с подписанным QR-кодом;</li><li>счётчик мест увеличивается в транзакции.</li></ul></div>
+      <div class="card" style="margin-bottom:12px"><h3>Мест нет</h3>
+        <ul><li>кнопка меняется на «Встать в лист ожидания»;</li><li>запись получает позицию в очереди.</li></ul></div>
+      <div class="card"><h3>Отмена</h3><p style="margin:0">статус «Отменено», место возвращается в общий пул.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="nav">Интерфейс</span>
+  <div class="accent"></div>
+  <h2>Афиша, поиск и вход</h2>
+  <div class="grid3">
+    <div><img class="shot" src="../docs/images/01-afisha.png" alt="Афиша"><p class="cap">Афиша: категории, карточки, пагинация</p></div>
+    <div><img class="shot" src="../docs/images/03-poisk.png" alt="Поиск"><p class="cap">Поиск по названию, описанию, клубу</p></div>
+    <div><img class="shot" src="../docs/images/04-vhod.png" alt="Вход"><p class="cap">Вход и регистрация студента</p></div>
+  </div>
+  <p style="margin-top:14px;color:#5a6b7b;font-size:14px">Палитра «Холодный сервис» из ЛР 5; учтены находки ЛР 6: один раздел «Мои записи», видимое число мест, билет внутри записи.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="nav">Инженерная работа</span>
+  <div class="accent"></div>
+  <h2>Ветки, доска, качество</h2>
+  <div class="grid2">
+    <div class="card"><h3>Ветки</h3>
+      <table>
+        <tr><th>Ветка</th><th>Назначение</th></tr>
+        <tr><td><code>main</code></td><td>интеграционная, через PR</td></tr>
+        <tr><td><code>development</code></td><td>тестовая сборка</td></tr>
+        <tr><td><code>production</code></td><td>релиз, теги версий</td></tr>
+        <tr><td><code>feature/*</code></td><td>ветка под issue</td></tr>
+      </table></div>
+    <div class="card"><h3>GitHub Projects</h3>
+      <p style="margin-bottom:8px"><span class="pill">To do</span> → <span class="pill">In progress</span> → <span class="pill">To check</span> → <span class="pill">Done</span></p>
+      <ul><li>каждая задача — issue с критериями приёмки;</li>
+        <li>после разработки — колонка <b>To check</b>, тестирует другой участник;</li>
+        <li>после проверки — <b>Done</b>;</li>
+        <li>план работ: <code>docs/work-plan.md</code>, 17 тикетов.</li></ul></div>
+  </div>
+  <div class="code" style="margin-top:16px">python manage.py check   ·   python manage.py test events  →  Ran 22 tests … OK
+docker compose up -d --build  →  web (gunicorn) + db (postgres:16-alpine, healthcheck)</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="nav">Документация</span>
+  <div class="accent"></div>
+  <h2>README · wiki · GitHub Pages</h2>
+  <div class="grid2">
+    <div class="card"><h3>README — 6 разделов</h3>
+      <p style="margin:0;font-size:14px">Project Name · Description · Installation · Sub modules · Usage · Contributing</p>
+      <h3 style="margin-top:14px">Wiki — 7 страниц</h3>
+      <p style="margin:0;font-size:14px">Главная · Функциональные требования · Диаграмма файлов · Дополнительная спецификация · Схема БД · API · Презентация</p></div>
+    <div class="card"><h3>GitHub Pages</h3>
+      <p style="font-size:14px">Сайт повторяет структуру wiki: разделы о требованиях, файлах, спецификации, БД, API и презентации.</p>
+      <p style="margin:0;font-size:13px;color:#5a6b7b">Исходники — <code>docs/</code>: index.html, style, изображения.</p></div>
+  </div>
+  <div class="foot">ТЗ (<code>docs/tz.md</code>) включает постановку задачи, стратегию дизайна, бизнес-процессы, use case,
+    activity, class, object, component, deployment и ERD.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="nav">Команда</span>
+  <div class="accent"></div>
+  <h2>Распределение задач</h2>
+  <table>
+    <tr><th>Участник</th><th>Роль</th><th>Задачи</th></tr>
+    <tr><td><b>Zeng Yaoxin</b></td><td>тимлид, backend, документация</td><td>T-01…T-14: каркас, модели, афиша, поиск, запись, отзывы, теги, ленты, аккаунты, тесты, Docker, ТЗ, wiki, Pages, отчёт</td></tr>
+    <tr><td>—</td><td>тестировщик</td><td>приёмка задач в колонке To check, ручные сценарии</td></tr>
+    <tr><td>—</td><td>frontend</td><td>шаблоны, CSS, адаптивность (входит в T-04, T-07, T-10)</td></tr>
+    <tr><td>—</td><td>документалист</td><td>README, wiki, GitHub Pages (T-13, T-14)</td></tr>
+  </table>
+  <p style="margin-top:16px;color:#5a6b7b;font-size:14px">В учебном проекте роли совмещены; в плане работ они выделены, чтобы на доске было видно, какие компетенции закрывает каждая задача.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <span class="nav">Итоги</span>
+  <div class="accent"></div>
+  <h2>Что получилось и что дальше</h2>
+  <div class="grid2">
+    <div class="card"><h3>Итоги</h3>
+      <ul><li>работающее приложение на Django 5 с 14 моделями;</li>
+        <li>запись, лист ожидания, билет с QR, отмена — в транзакциях;</li>
+        <li>22 теста, Docker, README, wiki, Pages, ТЗ с диаграммами;</li>
+        <li>учтены результаты юзабилити-тестирования ЛР 6.</li></ul></div>
+    <div class="card"><h3>Следующие шаги</h3>
+      <ul><li>JSON-REST API по OpenAPI из ЛР 4 (29 методов);</li>
+        <li>уведомления: напоминания, письмо при отмене;</li>
+        <li>интеграция с CAS БГУ;</li>
+        <li>мобильное приложение.</li></ul></div>
+  </div>
+  <p style="margin-top:28px;font-size:18px;color:#1b3a57"><b>Спасибо!</b> Вопросы?</p>
+</section>
+
+</body>
+</html>
