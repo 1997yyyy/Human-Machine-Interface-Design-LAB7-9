@@ -177,7 +177,7 @@ class Membership(models.Model):
     class Meta:
         db_table = "membership"
         constraints = [
-            models.UniqueConstraint(fields=["user", "club"], name="membership_pkey"),
+            models.UniqueConstraint(fields=["user", "club"], name="ux_membership_user_club"),
             models.CheckConstraint(
                 condition=Q(to_date__isnull=True) | Q(to_date__gte=F("from_date")),
                 name="membership_period_chk",

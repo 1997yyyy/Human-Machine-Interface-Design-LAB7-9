@@ -272,7 +272,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='membership',
-            constraint=models.UniqueConstraint(fields=('user', 'club'), name='membership_pkey'),
+            constraint=models.UniqueConstraint(fields=('user', 'club'), name='ux_membership_user_club'),
         ),
         migrations.AddConstraint(
             model_name='membership',
