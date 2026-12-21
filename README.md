@@ -116,8 +116,9 @@ events/       приложение: модели, views, admin, forms, feeds, si
 db/           schema.sql — физическая модель PostgreSQL
 docs/         ТЗ, план работ, правила веток, issues, сайт GitHub Pages
 wiki/         исходники страниц wiki
-assets/       диаграммы (PNG + PlantUML), скриншоты, презентация
-tools/        генераторы диаграмм, скриншотов и отчёта
+assets/       диаграммы (PNG + PlantUML), скриншоты страниц
+tools/        генераторы диаграмм, скриншотов, презентации и отчёта
+presentation/ презентация проекта (HTML + PDF)
 report/       отчёт по ЛР 7–9 (docx + pdf)
 ```
 
