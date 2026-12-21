@@ -1,0 +1,65 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Events — афиша мероприятий БГУ{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'events/css/style.css' %}">
+  <link rel="alternate" type="application/rss+xml" title="Campus Events — RSS" href="{% url 'events:rss' %}">
+  <link rel="alternate" type="application/atom+xml" title="Campus Events — Atom" href="{% url 'events:atom' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{% url 'events:event_list' %}">
+      <span class="brand-mark">CE</span>
+      <span class="brand-text">Campus&nbsp;Events</span>
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="{% url 'events:event_list' %}">Афиша</a>
+      <a href="{% url 'events:event_search' %}">Поиск</a>
+      <a href="{% url 'events:rss' %}">RSS</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'events:my_registrations' %}">Мои записи</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      {% if user.is_authenticated %}
+        <span class="who">{{ user.first_name|default:user.username }}</span>
+        <form method="post" action="{% url 'events:logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+        </form>
+      {% else %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'events:login' %}">Войти</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'events:signup' %}">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% if messages %}
+  <div class="wrap messages" role="status">
+    {% for message in messages %}
+      <div class="msg msg-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main class="wrap main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>Campus&nbsp;Events — проект по курсу «Проектирование ЧМИ», БГУ, ФПМИ, 2026</span>
+    <span class="footer-links">
+      <a href="{% url 'events:rss' %}">RSS</a>
+      <a href="{% url 'events:atom' %}">Atom</a>
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/admin/">Админка</a>
+    </span>
+  </div>
+</footer>
+</body>
+</html>

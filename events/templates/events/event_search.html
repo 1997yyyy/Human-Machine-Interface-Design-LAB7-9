@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load events %}
+
+{% block title %}Поиск — Campus Events{% endblock %}
+
+{% block content %}
+<section class="search-head">
+  <h1>Поиск по афише</h1>
+  <form class="search-form" method="get" action="{% url 'events:event_search' %}">
+    <label class="sr-only" for="q">Поисковый запрос</label>
+    <input id="q" type="search" name="q" value="{{ query }}" placeholder="Например: робототехника, хакатон, кино">
+    <button class="btn btn-primary" type="submit">Искать</button>
+  </form>
+</section>
+
+{% if query %}
+  <p class="muted result-line">
+    {% if page.paginator.count %}
+      Найдено: {{ page.paginator.count }} {{ page.paginator.count|plural_ru:"результат,результата,результатов" }} по запросу «{{ query }}»
+    {% else %}
+      По запросу «{{ query }}» ничего не найдено.
+    {% endif %}
+  </p>
+  {% if page.object_list %}
+    <div class="cards">
+      {% for event in page.object_list %}
+        <article class="card event-card">
+          <div class="card-top">
+            <span class="badge">{{ event.category.name }}</span>
+            {% if event.next_session %}<span class="date">{{ event.next_session.starts_at|date:"j E, H:i" }}</span>{% endif %}
+          </div>
+          <h3 class="card-title"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
+          <p class="card-text">{{ event.description|truncatewords:18 }}</p>
+          <div class="card-meta"><span class="club">{{ event.club.name }}</span></div>
+        </article>
+      {% endfor %}
+    </div>
+    {% include "events/includes/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      <p>Попробуйте изменить запрос или посмотреть <a href="{% url 'events:event_list' %}">всю афишу</a>.</p>
+    </div>
+  {% endif %}
+{% else %}
+  <p class="muted">Введите слово из названия, описания или названия клуба.</p>
+{% endif %}
+{% endblock %}

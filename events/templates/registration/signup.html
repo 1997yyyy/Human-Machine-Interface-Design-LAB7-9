@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Campus Events{% endblock %}
+
+{% block content %}
+<div class="narrow auth-card">
+  <h1>Регистрация студента</h1>
+  <p class="muted">Аккаунт нужен, чтобы записываться на мероприятия и оставлять отзывы.</p>
+  <form method="post" class="form-card">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+        {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+  </form>
+  <p class="muted">Уже есть аккаунт? <a href="{% url 'events:login' %}">Войти</a>.</p>
+</div>
+{% endblock %}

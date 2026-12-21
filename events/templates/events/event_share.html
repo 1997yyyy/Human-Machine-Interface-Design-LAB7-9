@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Поделиться: {{ event.title }} — Campus Events{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <nav class="breadcrumbs"><a href="{{ event.get_absolute_url }}">← {{ event.title }}</a></nav>
+  <h1>Поделиться мероприятием</h1>
+  <p class="muted">Мы отправим другу ссылку на «{{ event.title }}» от вашего имени.</p>
+
+  {% if sent %}
+    <div class="msg msg-success">Письмо отправлено! Проверьте журнал писем в консоли сервера.</div>
+  {% endif %}
+
+  <form method="post" class="form-card">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Отправить</button>
+  </form>
+</div>
+{% endblock %}

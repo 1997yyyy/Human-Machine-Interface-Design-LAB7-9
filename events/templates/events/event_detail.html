@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load events %}
+
+{% block title %}{{ event.title }} — Campus Events{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Хлебные крошки">
+  <a href="{% url 'events:event_list' %}">Афиша</a>
+  <span>/</span>
+  <a href="?category={{ event.category.code }}">{{ event.category.name }}</a>
+  <span>/</span>
+  <span aria-current="page">{{ event.title }}</span>
+</nav>
+
+<article class="detail">
+  <div class="detail-main">
+    <span class="badge">{{ event.category.name }}</span>
+    <h1>{{ event.title }}</h1>
+    <p class="detail-sub">
+      {{ event.club.name }} · {{ event.club.description|truncatewords:10 }}
+    </p>
+
+    <div class="facts">
+      {% if next_session %}
+      <div class="fact">
+        <span class="fact-label">Когда</span>
+        <span class="fact-value">{{ next_session.starts_at|date:"j E Y, H:i" }} — {{ next_session.ends_at|date:"H:i" }}</span>
+      </div>
+      <div class="fact">
+        <span class="fact-label">Где</span>
+        <span class="fact-value">{{ next_session.building }}{% if next_session.room %}, ауд. {{ next_session.room }}{% endif %}</span>
+      </div>
+      <div class="fact">
+        <span class="fact-label">Места</span>
+        <span class="fact-value">
+          {{ next_session.seats_left }} из {{ next_session.capacity }} свободно
+        </span>
+      </div>
+      {% endif %}
+      {% if event.rating_avg %}
+      <div class="fact">
+        <span class="fact-label">Рейтинг</span>
+        <span class="fact-value">{{ event.rating_avg|stars }} {{ event.rating_avg }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="prose">{{ event.description|linebreaks }}</div>
+
+    <div class="detail-actions">
+      {% if next_session %}
+        {% if my_registration %}
+          <div class="you-booked">
+            Вы записаны на {{ my_registration.session.starts_at|date:"j E, H:i" }}.
+            <form method="post" action="{% url 'events:cancel_registration' my_registration.id %}" class="inline-form">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">Отменить запись</button>
+            </form>
+          </div>
+        {% else %}
+          <form method="post" action="{% url 'events:register' event.slug %}" class="inline-form">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">
+              {% if next_session.is_full %}Встать в лист ожидания{% else %}Записаться{% endif %}
+            </button>
+          </form>
+        {% endif %}
+      {% endif %}
+      <a class="btn btn-ghost" href="{% url 'events:event_share' event.id %}">Поделиться</a>
+    </div>
+
+    {% if sessions %}
+    <h2 class="h-sub">Все потоки</h2>
+    <table class="table">
+      <thead><tr><th>Дата</th><th>Место</th><th>Свободно</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.starts_at|date:"j E Y, H:i" }}</td>
+          <td>{{ s.building }}{% if s.room %}, ауд. {{ s.room }}{% endif %}</td>
+          <td>{% if s.is_full %}<span class="muted">мест нет</span>{% else %}{{ s.seats_left }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <h2 class="h-sub">Отзывы {% if reviews %}<span class="count">{{ reviews|length }}</span>{% endif %}</h2>
+    {% if reviews %}
+      <ul class="reviews">
+        {% for r in reviews %}
+          <li class="review">
+            <div class="review-head">
+              <strong>{{ r.user.first_name|default:r.user.username }}</strong>
+              <span class="stars" aria-label="{{ r.rating }} из 5">{{ r.rating|stars }}</span>
+              <time>{{ r.created_at|date:"j E Y" }}</time>
+            </div>
+            {% if r.text %}<p>{{ r.text|linebreaksbr }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Отзывов пока нет — станьте первым.</p>
+    {% endif %}
+
+    <form class="review-form" method="post" action="{{ event.get_absolute_url }}">
+      {% csrf_token %}
+      <h3 class="h-sub">Оставить отзыв</h3>
+      {% if not user.is_authenticated %}
+        <p class="muted">Чтобы оставить отзыв, <a href="{% url 'events:login' %}?next={{ request.path }}">войдите</a> или
+          <a href="{% url 'events:signup' %}">зарегистрируйтесь</a>.</p>
+      {% else %}
+        <div class="field">{{ review_form.rating.label_tag }}{{ review_form.rating }}</div>
+        <div class="field">{{ review_form.text.label_tag }}{{ review_form.text }}</div>
+        <button class="btn btn-primary" type="submit">Отправить отзыв</button>
+        <p class="hint">Отзыв появится после проверки модератором.</p>
+      {% endif %}
+    </form>
+  </div>
+
+  <aside class="detail-side">
+    {% if event.tags.all %}
+      <section class="side-block">
+        <h3>Теги</h3>
+        <div class="card-tags">
+          {% for t in event.tags.all %}<a class="tag" href="{% url 'events:event_list' %}?tag={{ t.slug }}">#{{ t.name }}</a>{% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% similar_events event 3 as similar %}
+    {% if similar %}
+      <section class="side-block">
+        <h3>Похожие мероприятия</h3>
+        <ul class="side-list">
+          {% for e in similar %}
+            <li><a href="{{ e.get_absolute_url }}">{{ e.title }}</a>
+              <span class="muted">{{ e.category.name }}{% if e.next_session %} · {{ e.next_session.starts_at|date:"j E" }}{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    {% popular_events 3 as popular %}
+    {% if popular %}
+      <section class="side-block">
+        <h3>Популярное</h3>
+        <ul class="side-list">
+          {% for e in popular %}
+            <li><a href="{{ e.get_absolute_url }}">{{ e.title }}</a>
+              <span class="muted">записей: {{ e.reg_count }}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </aside>
+</article>
+{% endblock %}

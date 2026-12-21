@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — Campus Events{% endblock %}
+
+{% block content %}
+<div class="narrow auth-card">
+  <h1>Вход</h1>
+  <p class="muted">Используйте логин и пароль студенческой учётной записи Campus Events.</p>
+  {% if form.errors %}
+    <div class="msg msg-error">Неверный логин или пароль. Попробуйте ещё раз.</div>
+  {% endif %}
+  <form method="post" class="form-card">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+      <label for="id_username">Логин</label>
+      <input id="id_username" type="text" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="field">
+      <label for="id_password">Пароль</label>
+      <input id="id_password" type="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Войти</button>
+  </form>
+  <p class="muted">Нет аккаунта? <a href="{% url 'events:signup' %}">Зарегистрируйтесь</a>.</p>
+</div>
+{% endblock %}

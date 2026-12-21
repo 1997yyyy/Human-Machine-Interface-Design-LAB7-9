@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load events %}
+
+{% block title %}Афиша — Campus Events{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Афиша университетских клубов</p>
+    <h1>Мероприятия, на которые хочется&nbsp;прийти</h1>
+    <p class="lead">Запись в два клика, электронный билет с QR-кодом и напоминание перед началом.</p>
+  </div>
+  <form class="hero-search" method="get" action="{% url 'events:event_search' %}">
+    <label class="sr-only" for="q">Поиск мероприятий</label>
+    <input id="q" type="search" name="q" placeholder="Найти мероприятие, клуб или тему…">
+    <button class="btn btn-primary" type="submit">Найти</button>
+  </form>
+</section>
+
+<div class="chips" aria-label="Категории">
+  <a class="chip {% if not current_category %}is-active{% endif %}" href="{% url 'events:event_list' %}">Все</a>
+  {% for c in categories %}
+    <a class="chip {% if current_category.code == c.code %}is-active{% endif %}"
+       href="?category={{ c.code }}">{{ c.name }} <span class="chip-n">{{ c.n }}</span></a>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">
+  {% if current_category %}«{{ current_category.name }}»{% else %}Ближайшие мероприятия{% endif %}
+</h2>
+
+{% if page.object_list %}
+  <div class="cards">
+    {% for event in page.object_list %}
+      <article class="card event-card">
+        <div class="card-top">
+          <span class="badge">{{ event.category.name }}</span>
+          {% if event.next_session %}
+            <span class="date">{{ event.next_session.starts_at|date:"j E, H:i" }}</span>
+          {% endif %}
+        </div>
+        <h3 class="card-title"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
+        <p class="card-text">{{ event.description|truncatewords:18 }}</p>
+        <div class="card-meta">
+          <span class="club">{{ event.club.name }}</span>
+          {% if event.next_session %}
+            <span class="seats {% if event.next_session.is_full %}seats-full{% endif %}">
+              {% if event.next_session.is_full %}мест нет{% else %}свободно {{ event.next_session.seats_left }}{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="card-tags">
+          {% for t in event.tags.all %}<a class="tag" href="{% url 'events:event_list' %}?tag={{ t.slug }}">#{{ t.name }}</a>{% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  {% include "events/includes/pagination.html" %}
+{% else %}
+  <div class="empty">
+    <p>Пока нет опубликованных мероприятий.</p>
+  </div>
+{% endif %}
+{% endblock %}
