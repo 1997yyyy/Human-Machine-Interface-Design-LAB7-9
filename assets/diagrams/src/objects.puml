@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #1B3A57
+skinparam ActorBorderColor #1B3A57
+skinparam ClassBorderColor #1B3A57
+skinparam ClassBackgroundColor #F4F7FA
+
+title Диаграмма объектов: пример записи
+object "вечер : Event" as ev {
+  title = "Вечер настольных игр"
+  status = "Опубликовано"
+  capacity = 40
+  published_at = 18.12.2026
+}
+object "настолки : Category" as cat {
+  code = "kultura"
+  name = "Культура"
+}
+object "fg : Club" as club {
+  name = "Настольные игры"
+}
+object "s1 : Session" as s1 {
+  starts_at = 25.12.2026 15:20
+  building = "Главный корпус"
+  room = "ауд. 3"
+  capacity = 40
+  taken = 18
+}
+object "alexey : User" as u {
+  username = "student1"
+  first_name = "Алексей"
+}
+object "r1 : Registration" as r {
+  status = "Записан"
+  source = "Веб"
+}
+object "t1 : Ticket" as t {
+  status = "Действителен"
+  qr_payload = "eyJyaWQiOiAiLi4uIn0"
+}
+cat -- ev
+club -- ev
+ev -- s1
+s1 -- r
+u -- r
+r -- t
+@enduml

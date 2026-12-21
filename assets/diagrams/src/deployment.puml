@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #1B3A57
+skinparam ActorBorderColor #1B3A57
+skinparam ClassBorderColor #1B3A57
+skinparam ClassBackgroundColor #F4F7FA
+
+title Развёртывание: Docker Compose
+node "Рабочая станция / сервер" as host {
+  node "Клиент" as client {
+    component "Браузер" as browser
+  }
+  node "Docker-хост" as docker {
+    node "Контейнер web (python:3.12-slim)" as web {
+      component "gunicorn" as gunicorn
+      component "Django (config.wsgi)" as django
+      component "WhiteNoise\nстатика" as white
+    }
+    node "Контейнер db (postgres:16-alpine)" as dbc {
+      database "PostgreSQL\nvolume pgdata" as pg
+    }
+  }
+}
+node "SMTP-сервер" as smtp
+
+browser --> gunicorn : http://localhost:8000
+gunicorn --> django
+django --> pg : psycopg, 5432
+django --> white
+django --> smtp : 25/587
+@enduml

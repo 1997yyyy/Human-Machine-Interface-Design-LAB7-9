@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #1B3A57
+skinparam ActorBorderColor #1B3A57
+skinparam ClassBorderColor #1B3A57
+skinparam ClassBackgroundColor #F4F7FA
+
+title Компоненты веб-приложения Campus Events
+
+package "Django-проект config" {
+  component [settings.py] as settings
+  component [urls.py] as urls
+}
+
+package "Приложение events" {
+  component [models.py\nORM-модели] as models
+  component [views.py\nпредставления] as views
+  component [admin.py] as admin
+  component [forms.py] as forms
+  component [sitemaps.py / feeds.py] as feeds
+  component [templatetags\nсвои теги и фильтры] as tags
+}
+
+package "Шаблоны и статика" {
+  component [templates/*.html] as tpl
+  component [static/css/style.css] as css
+}
+
+database "PostgreSQL" as db
+queue "SMTP-сервер" as smtp
+component "Браузер" as browser
+
+browser --> urls : HTTP
+urls --> views
+views --> models
+views --> forms
+views --> tpl
+views --> tags
+admin --> models
+feeds --> models
+tpl --> css
+models --> db : SQL
+views --> smtp : send_mail()
+@enduml

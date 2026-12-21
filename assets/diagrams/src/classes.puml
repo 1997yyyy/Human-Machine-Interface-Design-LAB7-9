@@ -1,0 +1,97 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #1B3A57
+skinparam ActorBorderColor #1B3A57
+skinparam ClassBorderColor #1B3A57
+skinparam ClassBackgroundColor #F4F7FA
+
+title Классы предметной области (реализовано в Django)
+hide empty members
+
+class Category <<справочник>> {
+  code : CharField PK
+  name : CharField
+  sort_order : SmallInteger
+}
+
+class Club {
+  id : UUID PK
+  name : CharField (unique)
+  description : TextField
+  is_active : Boolean
+}
+
+class Event {
+  id : UUID PK
+  title : CharField
+  slug : SlugField (unique)
+  description : TextField
+  status : EventStatus
+  publish_mode : PublishMode
+  capacity : PositiveInteger
+  owner : FK(User)
+  published_at : DateTime
+  tags : M2M(Tag)
+  + get_absolute_url()
+  + publish()
+  + cancel(reason)
+  + next_session
+  + rating_avg
+}
+
+class Session {
+  id : UUID PK
+  starts_at : DateTime
+  ends_at : DateTime
+  building : CharField
+  room : CharField
+  capacity : PositiveInteger
+  taken : PositiveInteger
+  + seats_left
+  + is_full
+}
+
+class Registration {
+  id : UUID PK
+  status : RegistrationStatus
+  waitlist_position : Integer
+  source : RegSource
+  created_at : DateTime
+  cancelled_at : DateTime
+}
+
+class Ticket {
+  id : UUID PK
+  qr_payload : CharField (unique)
+  qr_signature : CharField
+  status : TicketStatus
+  issued_at : DateTime
+}
+
+class Review {
+  id : UUID PK
+  rating : 1..5
+  text : TextField
+  status : ReviewStatus
+  created_at : DateTime
+}
+
+class User <<auth_user>> {
+  username : CharField
+  first_name : CharField
+  email : EmailField
+}
+
+Club "1" -- "*" Event : проводит >
+Category "1" -- "*" Event : классифицирует >
+User "1" -- "*" Event : владелец >
+Event "1" -- "*" Session : имеет >
+Session "1" -- "*" Registration : собирает >
+User "1" -- "*" Registration : записывается >
+Registration "1" -- "0..1" Ticket : выдаёт >
+Event "1" -- "*" Review : получает >
+User "1" -- "*" Review : пишет >
+@enduml

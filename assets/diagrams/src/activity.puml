@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #1B3A57
+skinparam ActorBorderColor #1B3A57
+skinparam ClassBorderColor #1B3A57
+skinparam ClassBackgroundColor #F4F7FA
+
+title Запись на мероприятие (активность)
+start
+:Открыть афишу;
+:Выбрать мероприятие;
+:Открыть карточку;
+if (Есть свободные места?) then (да)
+  if (Пользователь авторизован?) then (да)
+    :Нажать «Записаться»;
+    :Создать Registration (статус «Записан»);
+    :Выпустить Ticket с QR-кодом;
+    :taken = taken + 1;
+    :Показать билет в «Моих записях»;
+  else (нет)
+    :Перейти на страницу входа;
+    :Войти или зарегистрироваться;
+  endif
+else (нет)
+  :Показать «Мест нет»;
+  :Предложить лист ожидания;
+  :Создать Registration («В листе ожидания», позиция N);
+endif
+stop
+@enduml
