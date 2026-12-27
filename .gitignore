@@ -23,3 +23,6 @@ Thumbs.db
 # Сборка
 build/
 *.log
+
+# Word lock files
+~$*
