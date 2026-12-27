@@ -1,4 +1,7 @@
 from django.contrib import admin
+from django.db.models import Max
+from django.utils import timezone
+from django.utils.html import format_html
 
 from .models import (
     Category,
@@ -49,16 +52,73 @@ class SessionInline(admin.TabularInline):
     extra = 1
 
 
+
+class ExpiryFilter(admin.SimpleListFilter):
+    """Фильтр по сроку проведения: просроченные / актуальные / без потоков."""
+
+    title = "срок проведения"
+    parameter_name = "expiry"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("expired", "Просрочено"),
+            ("active", "Актуально"),
+            ("no_session", "Без потоков"),
+        )
+
+    def queryset(self, request, queryset):
+        now = timezone.now()
+        qs = queryset.annotate(last_end_at=Max("sessions__ends_at"))
+        value = self.value()
+        if value == "expired":
+            return qs.filter(last_end_at__lt=now)
+        if value == "active":
+            return qs.filter(last_end_at__gte=now)
+        if value == "no_session":
+            return qs.filter(last_end_at__isnull=True)
+        return queryset
+
+
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ("title", "club", "category", "status", "publish_mode",
-                    "published_at", "owner")
-    list_filter = ("status", "category", "club", "publish_mode")
+    list_display = ("title", "club", "category", "status", "expiry_badge",
+                    "publish_mode", "published_at", "owner")
+    list_filter = ("status", ExpiryFilter, "category", "club", "publish_mode")
     search_fields = ("title", "description")
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "published_at"
     inlines = [SessionInline]
     actions = ["make_published", "make_cancelled"]
+
+    class Media:
+        css = {"all": ("events/css/admin.css",)}
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(last_end_at=Max("sessions__ends_at"))
+        )
+
+    @admin.display(description="Срок проведения", ordering="last_end_at")
+    def expiry_badge(self, obj):
+        """Статусная метка: просрочено (красным) или актуально."""
+        end = getattr(obj, "last_end_at", None)
+        if end is None:
+            return format_html('<span class="ce-badge ce-badge-none">Нет потоков</span>')
+        stamp = timezone.localtime(end).strftime("%d.%m.%Y %H:%M")
+        if end < timezone.now():
+            return format_html(
+                '<span class="ce-badge ce-badge-expired" '
+                'title="Последний поток завершился {}">⚠ ПРОСРОЧЕНО</span> '
+                '<span class="ce-expired-date">{}</span>',
+                stamp, stamp,
+            )
+        return format_html(
+            '<span class="ce-badge ce-badge-active">Актуально</span> '
+            '<span class="ce-active-date">до {}</span>',
+            stamp,
+        )
 
     @admin.action(description="Опубликовать выбранные мероприятия")
     def make_published(self, request, queryset):

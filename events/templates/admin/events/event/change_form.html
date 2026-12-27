@@ -1,0 +1,12 @@
+{% extends "admin/change_form.html" %}
+{% block field_sets %}
+  {% if original and original.is_expired %}
+    <div class="ce-expired-banner" role="alert">
+      <strong>ПРОСРОЧЕНО</strong>
+      Все потоки мероприятия уже завершены (последний —
+      {{ original.last_session_end|date:"d.m.Y H:i" }}).
+      Проверьте статус публикации или создайте новый поток.
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

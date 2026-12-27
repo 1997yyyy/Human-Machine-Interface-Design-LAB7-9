@@ -279,6 +279,17 @@ class Event(models.Model):
         return qs.filter(starts_at__gte=now).order_by("starts_at").first() or qs.order_by("-starts_at").first()
 
     @property
+    def last_session_end(self):
+        """Момент окончания самого позднего потока (None, если потоков нет)."""
+        return self.sessions.aggregate(end=models.Max("ends_at"))["end"]
+
+    @property
+    def is_expired(self):
+        """Мероприятие просрочено, если все его потоки уже закончились."""
+        end = self.last_session_end
+        return end is not None and end < timezone.now()
+
+    @property
     def rating_avg(self):
         published = [r.rating for r in self.reviews.all() if r.status == ReviewStatus.PUBLISHED]
         return round(sum(published) / len(published), 1) if published else None

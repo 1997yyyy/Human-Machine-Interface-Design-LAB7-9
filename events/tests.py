@@ -226,3 +226,59 @@ class ShareTests(BaseData):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Мастер-класс по робототехнике", mail.outbox[0].body)
+
+
+class ExpiryAdminTests(BaseData):
+    """Срок проведения: модель и наглядная отметка в админке."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.admin_user = User.objects.create_superuser(
+            "root", "root@bsu.by", "campus2025"
+        )
+        cls.expired = Event.objects.create(
+            club=cls.club, category=cls.category, title="Просроченный хакатон",
+            owner=cls.organizer, capacity=10,
+        )
+        cls.expired.publish()
+        end = timezone.now() - timedelta(days=1)
+        Session.objects.create(
+            event=cls.expired, starts_at=end - timedelta(hours=2), ends_at=end,
+            building="Главный корпус", room="ауд. 2", capacity=10,
+        )
+
+    def test_is_expired_rules(self):
+        self.assertTrue(self.expired.is_expired)
+        self.assertFalse(self.event.is_expired)   # поток ещё впереди
+        self.assertFalse(self.other.is_expired)   # потоков нет
+
+    def test_admin_list_marks_expired(self):
+        self.client.force_login(self.admin_user)
+        resp = self.client.get(reverse("admin:events_event_changelist"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "ce-badge-expired")
+        self.assertContains(resp, "ПРОСРОЧЕНО")
+        self.assertContains(resp, "ce-badge-active")
+
+    def test_admin_expiry_filter(self):
+        self.client.force_login(self.admin_user)
+        resp = self.client.get(
+            reverse("admin:events_event_changelist"), {"expiry": "expired"}
+        )
+        self.assertEqual(resp.status_code, 200)
+        result = list(resp.context["cl"].result_list)
+        self.assertIn(self.expired, result)
+        self.assertNotIn(self.event, result)
+
+    def test_change_form_banner(self):
+        self.client.force_login(self.admin_user)
+        expired_page = self.client.get(
+            reverse("admin:events_event_change", args=[self.expired.pk])
+        )
+        self.assertEqual(expired_page.status_code, 200)
+        self.assertContains(expired_page, "ce-expired-banner")
+        active_page = self.client.get(
+            reverse("admin:events_event_change", args=[self.event.pk])
+        )
+        self.assertNotContains(active_page, "ce-expired-banner")
