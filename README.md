@@ -58,7 +58,7 @@ docker compose up -d --build
 
 ```bash
 python manage.py check
-python manage.py test events          # 22 теста
+python manage.py test events          # 26 тестов
 python manage.py collectstatic --noinput
 ```
 
