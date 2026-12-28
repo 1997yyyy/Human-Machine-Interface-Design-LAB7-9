@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}400 — Неверный запрос — Campus Events{% endblock %}
+
+{% block content %}
+<section class="error-page error-page--400" aria-labelledby="error-title">
+  <div class="error-code" aria-hidden="true">400</div>
+  <h1 id="error-title">Неверный запрос</h1>
+  <p class="error-text">
+    Сервер не смог обработать запрос: адрес или заголовки выглядят некорректно.
+    Проверьте ссылку и откройте сайт заново.
+  </p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'events:event_list' %}">К афише</a>
+    <a class="btn btn-ghost" href="{% url 'events:event_search' %}">Поиск</a>
+  </div>
+  <p class="error-hint">Код ответа: <strong>HTTP 400 Bad Request</strong></p>
+</section>
+{% endblock %}

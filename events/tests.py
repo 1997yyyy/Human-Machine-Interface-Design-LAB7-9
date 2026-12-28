@@ -3,7 +3,9 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.exceptions import PermissionDenied, SuspiciousOperation
+from django.test import Client, RequestFactory, TestCase
+from django.views.defaults import bad_request, permission_denied, server_error
 from django.urls import reverse
 from django.utils import timezone
 
@@ -282,3 +284,55 @@ class ExpiryAdminTests(BaseData):
             reverse("admin:events_event_change", args=[self.event.pk])
         )
         self.assertNotContains(active_page, "ce-expired-banner")
+
+
+
+class ErrorPagesTests(BaseData):
+    """Собственные страницы ошибок 400/403/404/500 и поведение HTTP-кодов."""
+
+    def test_custom_404_page(self):
+        resp = self.client.get("/events/нет-такого-мероприятия/")
+        self.assertEqual(resp.status_code, 404)
+        self.assertContains(resp, "Страница не найдена", status_code=404)
+        self.assertContains(resp, "error-code", status_code=404)
+
+    def test_csrf_failure_page_403(self):
+        client = Client(enforce_csrf_checks=True)
+        resp = client.post(reverse("events:register", args=[self.event.slug]))
+        self.assertEqual(resp.status_code, 403)
+        self.assertContains(resp, "Форма устарела", status_code=403)
+
+    def test_400_and_403_pages(self):
+        rf = RequestFactory()
+        r400 = bad_request(rf.get("/"), SuspiciousOperation("bad host"))
+        self.assertEqual(r400.status_code, 400)
+        self.assertContains(r400, "Неверный запрос", status_code=400)
+        r403 = permission_denied(rf.get("/"), PermissionDenied("нет прав"))
+        self.assertEqual(r403.status_code, 403)
+        self.assertContains(r403, "Доступ запрещён", status_code=403)
+
+    def test_500_page(self):
+        resp = server_error(RequestFactory().get("/"))
+        self.assertEqual(resp.status_code, 500)
+        self.assertContains(resp, "Внутренняя ошибка сервера", status_code=500)
+
+    def test_register_get_returns_405(self):
+        self.login()
+        resp = self.client.get(reverse("events:register", args=[self.event.slug]))
+        self.assertEqual(resp.status_code, 405)
+        self.assertEqual(resp["Allow"], "POST")
+
+
+class SignupValidationTests(BaseData):
+    """Занятый логин при регистрации — ошибка формы, а не 500."""
+
+    def test_duplicate_username_returns_form_error(self):
+        before = User.objects.count()
+        resp = self.client.post(
+            reverse("events:signup"),
+            {"username": "student", "first_name": "Тест",
+             "email": "test@bsu.by", "password": "campus2025"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Этот логин уже занят")
+        self.assertEqual(User.objects.count(), before)

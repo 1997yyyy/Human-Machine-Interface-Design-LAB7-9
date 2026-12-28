@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.core.validators import RegexValidator
 
 from .models import Review
@@ -38,3 +39,10 @@ class StudentSignupForm(forms.Form):
     first_name = forms.CharField(label="Имя", max_length=80)
     email = forms.EmailField(label="E-mail")
     password = forms.CharField(label="Пароль", widget=forms.PasswordInput, min_length=8)
+
+    def clean_username(self):
+        """Занятый логин — ошибка формы, а не IntegrityError/500 при создании."""
+        username = self.cleaned_data["username"]
+        if get_user_model().objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("Этот логин уже занят — выберите другой.")
+        return username

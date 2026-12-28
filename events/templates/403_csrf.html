@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}403 — Форма устарела — Campus Events{% endblock %}
+
+{% block content %}
+<section class="error-page error-page--403" aria-labelledby="error-title">
+  <div class="error-code" aria-hidden="true">403</div>
+  <h1 id="error-title">Форма устарела</h1>
+  <p class="error-text">
+    Не удалось проверить CSRF-токен: страница была открыта слишком давно, форма отправлена
+    повторно или запрос пришёл из другого источника. Вернитесь назад, обновите страницу
+    и повторите действие.
+  </p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'events:event_list' %}">К афише</a>
+    <button class="btn btn-ghost" type="button" onclick="history.back()">Вернуться назад</button>
+  </div>
+  <p class="error-hint">Код ответа: <strong>HTTP 403 Forbidden</strong> · защита от CSRF</p>
+</section>
+{% endblock %}
