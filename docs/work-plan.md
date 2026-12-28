@@ -18,7 +18,7 @@ To check → Done** (колонка `To check` добавлена к сгене�
 | T-08 | Теги, «похожие», «популярное», свои теги и фильтры шаблонов | средний | 4 | Zeng Yaoxin | `feature/T-08-templatetags` | Done |
 | T-09 | RSS/Atom-ленты и `sitemap.xml` | средний | 2 | Zeng Yaoxin | `feature/T-09-feeds` | Done |
 | T-10 | Аутентификация, регистрация, раздел «Мои записи» | высокий | 4 | Zeng Yaoxin | `feature/T-10-accounts` | Done |
-| T-11 | Тесты (26 шт.) и проверка качества | высокий | 5 | Zeng Yaoxin | `feature/T-11-tests` | Done |
+| T-11 | Тесты (32 шт.) и проверка качества | высокий | 5 | Zeng Yaoxin | `feature/T-11-tests` | Done |
 | T-12 | Docker: Dockerfile, compose, healthcheck | высокий | 3 | Zeng Yaoxin | `chore/T-12-docker` | Done |
 | T-13 | Документация: README, wiki, GitHub Pages, ТЗ | высокий | 8 | Zeng Yaoxin | `docs/T-13-docs` | To check |
 | T-14 | Презентация и отчёт по ЛР 7–9 | высокий | 4 | Zeng Yaoxin | `docs/T-14-report` | To check |

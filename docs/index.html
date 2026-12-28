@@ -218,14 +218,14 @@ python manage.py runserver   # http://127.0.0.1:8000</code></pre>
 │   ├── views.py       афиша, карточка, поиск, запись, отмена
 │   ├── admin.py       админка и действия модерации
 │   ├── forms.py · urls.py · sitemaps.py · feeds.py
-│   ├── tests.py       26 тестов
+│   ├── tests.py       32 теста
 │   ├── migrations/ · management/commands/seed_demo.py
 │   ├── templatetags/events.py
 │   ├── static/events/css/style.css
 │   └── templates/     base.html, events/*, registration/*
 ├── db/schema.sql      физическая модель PostgreSQL
 ├── docs/              ТЗ, план, правила веток, issues, сайт Pages
-├── wiki/              7 страниц wiki
+├── wiki/              8 страниц wiki
 ├── assets/            диаграммы (PNG + PlantUML), скриншоты
 ├── tools/             генераторы диаграмм, скриншотов, отчёта
 ├── report/ · presentation/</code></pre>
@@ -321,6 +321,48 @@ python manage.py runserver   # http://127.0.0.1:8000</code></pre>
     </table>
     <p class="muted" style="margin-top:14px">JSON-REST API из ЛР 4 (OpenAPI, 29 методов) — следующий шаг;
       текущие маршруты закрывают основные сценарии.</p>
+
+    <h3 id="errors">Коды ошибок и поведение</h3>
+    <p>Для кодов 400, 403, 404 и 500 в приложении сделаны собственные страницы в стиле сайта
+      (в Docker включён <code>DJANGO_DEBUG=0</code>). Подробности и скриншоты — на странице wiki
+      «Коды ошибок и поведение».</p>
+    <table>
+      <tr><th>Код</th><th>Когда возникает</th><th>Поведение</th></tr>
+      <tr><td><code>200</code></td><td>успешный GET; ошибки валидации форм; RSS/Atom, sitemap</td><td>страница как обычно, ошибки формы — под полями</td></tr>
+      <tr><td><code>302</code></td><td>успешный POST; запись/отмена/«Мои записи» без входа; повторная запись</td><td>редирект (PRG) + сообщение через <code>messages</code></td></tr>
+      <tr><td><code>400</code></td><td>некорректный <code>Host</code> или другая <code>SuspiciousOperation</code></td><td>страница «Неверный запрос»</td></tr>
+      <tr><td><code>403</code></td><td>POST без CSRF-токена; <code>PermissionDenied</code></td><td>страницы «Форма устарела» / «Доступ запрещён»</td></tr>
+      <tr><td><code>404</code></td><td>несуществующий URL; неопубликованное мероприятие; чужая запись</td><td>страница «Страница не найдена»</td></tr>
+      <tr><td><code>405</code></td><td>GET на <code>/register/</code>, <code>/cancel/</code>, <code>/logout/</code></td><td>ответ Django с <code>Allow: POST</code></td></tr>
+      <tr><td><code>500</code></td><td>необработанное исключение при <code>DEBUG=0</code></td><td>страница «Внутренняя ошибка сервера»</td></tr>
+    </table>
+
+    <div class="grid2" style="margin-top:18px">
+      <figure>
+        <img src="images/07-oshibka-404.png" alt="Страница 404 — Страница не найдена">
+        <figcaption>404 — несуществующее или неопубликованное мероприятие</figcaption>
+      </figure>
+      <figure>
+        <img src="images/08-oshibka-403.png" alt="Страница 403 — Форма устарела (CSRF)">
+        <figcaption>403 — POST без CSRF-токена</figcaption>
+      </figure>
+      <figure>
+        <img src="images/09-oshibka-400.png" alt="Страница 400 — Неверный запрос">
+        <figcaption>400 — неверный запрос</figcaption>
+      </figure>
+      <figure>
+        <img src="images/10-oshibka-500.png" alt="Страница 500 — Внутренняя ошибка сервера">
+        <figcaption>500 — внутренняя ошибка сервера</figcaption>
+      </figure>
+      <figure>
+        <img src="images/11-vhod-oshibka.png" alt="Вход — неверный логин или пароль">
+        <figcaption>Ошибка входа: неверный логин или пароль (HTTP 200)</figcaption>
+      </figure>
+      <figure>
+        <img src="images/12-registraciya-oshibki.png" alt="Регистрация — ошибки валидации">
+        <figcaption>Ошибки валидации регистрации (HTTP 200)</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
